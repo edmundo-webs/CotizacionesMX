@@ -1,0 +1,489 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>La Bailada — Inspección v5</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--verde:#1b5e20;--verde2:#2e7d32;--dorado:#c8960c;--amar:#f9a825;--naranja:#e65100;--rojo:#c62828;--ink:#16211a;--paper:#f4f1ea;--line:#cfc9bb;--card:#fff;}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{font-family:'Barlow',sans-serif;background:var(--paper);color:var(--ink);font-size:16px;padding-bottom:120px;}
+  .head{position:sticky;top:0;z-index:30;background:var(--verde);color:#fff;padding:9px 12px;box-shadow:0 2px 8px rgba(0,0,0,.25);}
+  .htop{display:flex;align-items:center;gap:8px;}
+  .head h1{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:18px;letter-spacing:.5px;text-transform:uppercase;line-height:1;flex:1;}
+  .lang{display:flex;border:1.5px solid rgba(255,255,255,.5);border-radius:7px;overflow:hidden;font-size:12px;font-weight:700;}
+  .lang button{background:transparent;color:#fff;border:none;padding:5px 9px;cursor:pointer;}.lang button.on{background:#fff;color:var(--verde);}
+  .tag{font-size:10px;font-style:italic;opacity:.85;margin-top:1px;}
+  .viewsw{display:flex;gap:5px;margin-top:7px;background:rgba(0,0,0,.15);padding:3px;border-radius:8px;}
+  .viewsw button{flex:1;background:transparent;color:#fff;border:none;border-radius:6px;padding:6px;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.4px;cursor:pointer;}
+  .viewsw button.on{background:#fff;color:var(--verde);}
+  .counters{display:flex;gap:5px;margin-top:7px;}
+  .ct{flex:1;background:rgba(255,255,255,.12);border-radius:6px;padding:4px 3px;text-align:center;}
+  .ct b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:18px;line-height:1;}
+  .ct span{font-size:8px;text-transform:uppercase;letter-spacing:.3px;opacity:.9;}
+  .ct.cri b{color:#ffb3a8}.ct.med b{color:#ffd9a3}.ct.lev b{color:#fff1b8}.ct.cau b{color:#bff0c0}.ct.seg b{color:#fff}
+  .wrap{padding:11px 11px 0;}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:11px;}
+  .ptitle{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;text-transform:uppercase;color:var(--verde);letter-spacing:.4px;margin-bottom:8px;}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .fld label{display:block;font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;color:var(--verde);letter-spacing:.3px;margin-bottom:2px;}
+  .fld input,.fld select{width:100%;border:none;border-bottom:2px solid var(--line);background:transparent;font-family:'Barlow',sans-serif;font-size:14px;padding:3px 0;color:var(--ink);}
+  .fld.full{grid-column:1/-1}.fld input:focus,.fld select:focus{outline:none;border-color:var(--verde);}
+  .utype{display:flex;gap:8px;margin-bottom:11px;}
+  .utype button{flex:1;height:44px;border-radius:10px;border:2px solid var(--line);background:#fff;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;font-size:14px;color:#777;cursor:pointer;}
+  .utype button.on{background:var(--verde);color:#fff;border-color:var(--verde);}
+  .sys{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:9px;overflow:hidden;}
+  .sys.wheel{border-left:5px solid var(--verde2);}
+  .sysh{display:flex;align-items:center;gap:8px;padding:12px 13px;cursor:pointer;background:#fff;}
+  .sysh .nm{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.3px;flex:1;}
+  .sysh .badge{background:var(--rojo);color:#fff;font-size:11px;font-weight:700;min-width:20px;height:20px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 6px;}
+  .sysh .chev{transition:transform .2s;color:var(--verde);font-size:17px;}.sys.open .chev{transform:rotate(90deg);}
+  .sysb{display:none;padding:0 11px 9px;}.sys.open .sysb{display:block;}
+  .comp{border-top:1px solid #eee;padding:8px 0 6px;}
+  .comp.inline{display:flex;align-items:center;gap:8px;}
+  .comp .cn{font-weight:600;font-size:13.5px;flex:1;margin-bottom:0;}
+  .comp .cn.block{margin-bottom:5px;}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;}
+  .chip{position:relative;min-width:40px;height:38px;border-radius:9px;border:2px solid var(--line);background:#fafafa;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;color:#555;padding:0 7px;cursor:pointer;}
+  .chip.arrow{color:var(--verde);font-size:18px;border-color:#bcdcbe;background:#f1f8f1;}
+  .chip.lev{background:var(--amar);border-color:#c98f00;color:#3a2c00;}
+  .chip.med{background:var(--naranja);border-color:#b34000;color:#fff;}
+  .chip.cri{background:var(--rojo);border-color:#8e1c1c;color:#fff;}
+  .chip .flags{position:absolute;top:-6px;right:-6px;display:flex;gap:2px;}
+  .chip .fl{width:15px;height:15px;border-radius:50%;font-size:8px;font-weight:700;display:flex;align-items:center;justify-content:center;border:1.5px solid #fff;}
+  .fl.c{background:var(--verde);color:#fff;}.fl.s{background:#111;color:#fff;}
+  .ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:none;}.ov.on{display:block;}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-radius:18px 18px 0 0;padding:16px 16px 24px;transform:translateY(100%);transition:transform .25s;box-shadow:0 -4px 20px rgba(0,0,0,.2);max-height:88vh;overflow:auto;}
+  .sheet.on{transform:translateY(0);}
+  .sheet h3{font-family:'Barlow Condensed',sans-serif;font-size:19px;text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px;}
+  .sheet .sub{color:#777;font-size:13px;margin-bottom:13px;}
+  .sblk{margin-bottom:13px;}
+  .slab{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;color:#999;letter-spacing:.4px;margin-bottom:5px;}
+  .vopts{display:flex;flex-wrap:wrap;gap:6px;}
+  .vopts button{border:2px solid var(--line);background:#fafafa;border-radius:9px;padding:8px 11px;font-weight:600;font-size:13px;color:#555;cursor:pointer;}
+  .vopts button.sel{background:var(--verde);border-color:var(--verde);color:#fff;}
+  .tog{display:flex;gap:8px;}
+  .tog button{flex:1;height:48px;border-radius:11px;border:2px solid var(--line);background:#fafafa;font-weight:700;font-size:13px;color:#555;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;}
+  .tog button small{font-size:9px;font-weight:600;opacity:.8;}
+  .tog button.cau.sel{background:var(--verde);border-color:var(--verde);color:#fff;}
+  .tog button.seg2.sel{background:#111;border-color:#111;color:#fff;}
+  .seg{display:flex;gap:8px;}
+  .seg button{flex:1;height:60px;border-radius:11px;border:2px solid var(--line);background:#fafafa;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;text-transform:uppercase;color:#555;cursor:pointer;}
+  .seg button.lev{border-color:#c98f00;}.seg button.med{border-color:#b34000;}.seg button.cri{border-color:#8e1c1c;}
+  .seg button.lev.sel{background:var(--amar);color:#3a2c00;}.seg button.med.sel{background:var(--naranja);color:#fff;}.seg button.cri.sel{background:var(--rojo);color:#fff;}
+  .rmv{width:100%;height:42px;margin-top:12px;border:none;border-radius:10px;background:#f3e3e3;color:#a13;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;font-size:14px;cursor:pointer;}
+  .fab{position:fixed;left:11px;right:11px;bottom:13px;z-index:40;height:56px;border:none;border-radius:14px;background:var(--dorado);color:#231a00;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:18px;text-transform:uppercase;letter-spacing:.6px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.28);}
+  .legend{font-size:10.5px;color:#666;padding:0 11px 14px;line-height:1.5;}.legend b{color:var(--verde)}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:2px;}
+  .result{padding:15px;}
+  .result h2{font-family:'Barlow Condensed',sans-serif;font-size:21px;text-transform:uppercase;color:var(--verde);margin-bottom:4px;}
+  .result pre{background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px;white-space:pre-wrap;font-family:ui-monospace,monospace;font-size:12px;line-height:1.45;max-height:46vh;overflow:auto;}
+  .result .map{background:#fffdf5;border:1px solid var(--dorado);border-radius:10px;padding:10px 12px;font-size:11.5px;margin:11px 0;line-height:1.5;}
+  .tabs{display:flex;gap:6px;margin:10px 0 8px;}
+  .tabs button{flex:1;height:40px;border-radius:9px;border:2px solid var(--line);background:#fff;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;font-size:13px;cursor:pointer;color:#666;}
+  .tabs button.on{background:var(--verde);color:#fff;border-color:var(--verde);}
+</style>
+
+<div class="head">
+  <div class="htop"><h1 id="ttl">La Bailada</h1>
+    <div class="lang"><button id="lb-es" class="on" onclick="setLang('es')">ES</button><button id="lb-en" onclick="setLang('en')">EN</button></div></div>
+  <div class="tag">#Los Fierros Nunca Mienten.</div>
+  <div class="viewsw"><button id="vw-rueda" class="on" onclick="setView('rueda')">Por rueda</button><button id="vw-sistema" onclick="setView('sistema')">Por sistema</button></div>
+  <div class="counters">
+    <div class="ct cri"><b id="c-cri">0</b><span id="l-cri">Crítico</span></div>
+    <div class="ct med"><b id="c-med">0</b><span id="l-med">Medio</span></div>
+    <div class="ct lev"><b id="c-lev">0</b><span id="l-lev">Leve</span></div>
+    <div class="ct cau"><b id="c-cau">0</b><span id="l-cau">Causa</span></div>
+    <div class="ct seg"><b id="c-seg">0</b><span id="l-seg">Segur.</span></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="utype">
+    <button id="ut-camion" class="on" onclick="setUnit('camion')">Camión</button>
+    <button id="ut-remolque" onclick="setUnit('remolque')">Remolque</button>
+  </div>
+  <div class="panel">
+    <div class="ptitle" id="pt-unidad">Datos de la unidad</div>
+    <div class="grid">
+      <div class="fld"><label id="x-cli">Cliente</label><input id="f_cli"></div>
+      <div class="fld"><label id="x-uni">Unidad</label><input id="f_uni"></div>
+      <div class="fld"><label id="x-placas">Placas</label><input id="f_placas"></div>
+      <div class="fld"><label id="x-orden">Orden de servicio</label><input id="f_orden"></div>
+      <div class="fld"><label id="x-vin">VIN</label><input id="f_vin"></div>
+      <div class="fld"><label id="x-km">Millaje (km)</label><input id="f_km" inputmode="numeric"></div>
+      <div class="fld"><label id="x-fec">Fecha</label><input id="f_fec" type="date"></div>
+      <div class="fld"><label id="x-mec">Mecánico</label><input id="f_mec"></div>
+      <div class="fld"><label id="x-marca">Marca</label><select id="cf_marca" onchange="render()"></select></div>
+      <div class="fld"><label id="x-ejes">Ejes traseros</label><select id="cf_ejes" onchange="render()"></select></div>
+      <div class="fld"><label id="x-motor">Motor</label><select id="cf_motor"></select></div>
+      <div class="fld full"><label id="x-mot">Motivo de la visita</label>
+        <select id="f_mot_sel" onchange="motToggle()"></select>
+        <input id="f_mot" placeholder="Especificar…" style="display:none;margin-top:6px"></div>
+    </div>
+  </div>
+  <div id="systems"></div>
+</div>
+
+<div class="legend" id="legend"></div>
+<button class="fab" id="fab" onclick="generar()">Generar resumen</button>
+
+<div class="ov" id="ov" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet">
+  <h3 id="sh-comp">Componente</h3>
+  <div class="sub" id="sh-pos">Posición</div>
+  <div class="sblk" id="sh-var" style="display:none"><div class="slab" id="sh-varlab"></div><div class="vopts" id="sh-vopts"></div></div>
+  <div class="sblk"><div class="slab" id="sh-clab">Clasificación</div>
+    <div class="tog"><button class="cau" id="t-cau" onclick="toggleFlag('cau')"></button><button class="seg2" id="t-seg" onclick="toggleFlag('seg')"></button></div></div>
+  <div class="sblk"><div class="slab" id="sh-glab">Grado de daño (toca para guardar)</div>
+    <div class="seg"><button class="lev" onclick="commit('lev')" id="sb-lev">Leve</button><button class="med" onclick="commit('med')" id="sb-med">Medio</button><button class="cri" onclick="commit('cri')" id="sb-cri">Crítico</button></div></div>
+  <button class="rmv" id="sb-rmv" onclick="removeItem()" style="display:none">Quitar</button>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const T={
+ es:{ttl:"La Bailada",unidad:"Datos de la unidad",cli:"Cliente",uni:"Unidad",placas:"Placas",orden:"Orden de servicio",vin:"VIN",km:"Millaje (km)",mec:"Mecánico",fec:"Fecha",marca:"Marca",ejes:"Ejes traseros",motor:"Motor",mot:"Motivo de la visita",
+   cri:"Crítico",med:"Medio",lev:"Leve",cau:"Causa",seg:"Segur.",leve:"Leve",medio:"Medio",critico:"Crítico",
+   clab:"Clasificación",glab:"Grado de daño (toca para guardar)",quitar:"Quitar",fab:"Revisar resumen",
+   causaT:"🎯 Causa",causaS:"relacionado al motivo",segT:"⚠ Seguridad",segS:"resolver por seguridad",
+   rueda:"Rueda",ext:"Ext",int:"Int",del2:"Del.",camion:"Camión",remolque:"Remolque",vrueda:"Por rueda",vsist:"Por sistema",
+   legend:'<span class="dot" style="background:#f1f8f1;border:1px solid #bcdcbe"></span>flecha verde = sin revisar/OK · toca para marcar. <span class="dot" style="background:var(--amar)"></span><b>Leve</b> <span class="dot" style="background:var(--naranja)"></span><b>Medio</b> <span class="dot" style="background:var(--rojo)"></span><b>Crítico</b> &nbsp; <span class="dot" style="background:var(--verde)"></span><b>Causa</b>=motivo <span class="dot" style="background:#111"></span><b>Segur.</b>=seguridad'},
+ en:{ttl:"La Bailada",unidad:"Unit data",cli:"Customer",uni:"Unit",placas:"Plates",orden:"Service order",vin:"VIN",km:"Mileage (km)",mec:"Mechanic",fec:"Date",marca:"Make",ejes:"Rear axles",motor:"Engine",mot:"Reason for visit",
+   cri:"Critical",med:"Medium",lev:"Light",cau:"Cause",seg:"Safety",leve:"Light",medio:"Medium",critico:"Critical",
+   clab:"Classification",glab:"Damage level (tap to save)",quitar:"Remove",fab:"Review summary",
+   causaT:"🎯 Cause",causaS:"related to reason",segT:"⚠ Safety",segS:"fix for safety",
+   rueda:"Wheel",ext:"Out",int:"In",del2:"Front",camion:"Truck",remolque:"Trailer",vrueda:"By wheel",vsist:"By system",
+   legend:'<span class="dot" style="background:#f1f8f1;border:1px solid #bcdcbe"></span>green arrow = unchecked/OK · tap to mark. <span class="dot" style="background:var(--amar)"></span><b>Light</b> <span class="dot" style="background:var(--naranja)"></span><b>Medium</b> <span class="dot" style="background:var(--rojo)"></span><b>Critical</b> &nbsp; <span class="dot" style="background:var(--verde)"></span><b>Cause</b> <span class="dot" style="background:#111"></span><b>Safety</b>'}
+};
+let LANG='es', UNIT='camion', VIEW='rueda';
+const nm=o=>o[LANG];
+
+const V={
+ freno:{lab:{es:"Tipo de freno",en:"Brake type"},opts:[["drums",{es:"Tambor",en:"Drums"}],["disc",{es:"Disco",en:"Disc"}]]},
+ chamber:{lab:{es:"Tipo de cámara",en:"Chamber"},opts:[["reg",{es:"Regular",en:"Regular"}],["long",{es:"Long Stroke",en:"Long Stroke"}]]},
+ column:{lab:{es:"Columna",en:"Column"},opts:[["rep",{es:"Reparable",en:"Repairable"}],["non",{es:"No reparable",en:"Non repairable"}]]},
+ tie:{lab:{es:"Tamaño terminal",en:"Tie rod size"},opts:[["reg",{es:"Regular",en:"Regular"}],["large",{es:"Large",en:"Large"}]]},
+ gearbox:{lab:{es:"Caja de dirección",en:"Gear box"},opts:[["tas65",{es:"TAS65",en:"TAS65"}],["m100",{es:"M100",en:"M100"}],["rack",{es:"Rack & Pinion",en:"Rack & Pinion"}],["elec",{es:"Eléctrica",en:"Electric"}]]},
+ oldnew:{lab:{es:"Tipo",en:"Type"},opts:[["old",{es:"Old Type",en:"Old Type"}],["new",{es:"New Type",en:"New Type"}]]},
+ torque:{lab:{es:"Tipo",en:"Type"},opts:[["kw24",{es:"KW AirGlide 200/400",en:"KW AirGlide 200/400"},"Kenworth"],["kw1",{es:"KW AirGlide 100",en:"KW AirGlide 100"},"Kenworth"],["reg",{es:"Regular",en:"Regular"},"all"]]},
+ frontsusp:{lab:{es:"Tipo",en:"Type"},opts:[["bronze",{es:"Bronce",en:"Bronze"}],["roscados",{es:"Roscados",en:"Threaded"}],["rubber",{es:"Hule",en:"Rubber"}]]},
+ rearsusp:{lab:{es:"Modelo de suspensión",en:"Suspension model"},opts:[
+   ["fas2",{es:"FAS II",en:"FAS II"},"all"],["intlair",{es:"International AIR/IROS",en:"International AIR/IROS"},"International"],
+   ["intlz",{es:"International Z Beam",en:"International Z Beam"},"International"],["kw1",{es:"KW AirGlide 100",en:"KW AirGlide 100"},"Kenworth"],
+   ["kw24",{es:"KW AirGlide 200/400",en:"KW AirGlide 200/400"},"Kenworth"],["kw380",{es:"KW AirGlide 380",en:"KW AirGlide 380"},"Kenworth"],
+   ["kwts",{es:"KW Twisted Sister",en:"KW Twisted Sister"},"Kenworth"],["ptflex",{es:"Peterbilt Flex Air",en:"Peterbilt Flex Air"},"Peterbilt"],
+   ["ptleaf",{es:"Peterbilt Air Leaf",en:"Peterbilt Air Leaf"},"Peterbilt"],["pttrac",{es:"Peterbilt Air Trac",en:"Peterbilt Air Trac"},"Peterbilt"],
+   ["ptlow",{es:"Peterbilt Low Mount",en:"Peterbilt Low Mount"},"Peterbilt"],["ptts",{es:"Peterbilt Twisted Sister",en:"Peterbilt Twisted Sister"},"Peterbilt"],
+   ["mackal40",{es:"Mack AL40",en:"Mack AL40"},"Mack"],["volair",{es:"Volvo Air Ride",en:"Volvo Air Ride"},"Volvo"],
+   ["volt",{es:"Volvo T Ride",en:"Volvo T Ride"},"Volvo"],["otro",{es:"Otro modelo",en:"Other model"},"all"]]},
+};
+const CAB2=[["C",{es:"Conductor",en:"Driver"}],["P",{es:"Pasajero",en:"Passenger"}]];
+
+// ---- unified catalog: each comp has scope: 'wheel' | 'single' | 'multi'(positions) ----
+const CAT_CAMION=[
+ {id:"Brakes",es:"Frenos",en:"Brakes",comps:[
+   {id:"BRK-FR",es:"Balatas / Zapatas",en:"Pads / Shoes",scope:"wheel",variant:"freno"},
+   {id:"BRK-RD",es:"Disco / Tambor",en:"Disc / Drum",scope:"wheel",variant:"freno"},
+   {id:"BRK-CHAM",es:"Cámara de freno",en:"Brake Chamber",scope:"wheel",variant:"chamber"},
+   {id:"BRK-SLACK",es:"Ajustador slack",en:"Slack Adjuster",scope:"wheel"}]},
+ {id:"Tires",es:"Llantas",en:"Tires",comps:[
+   {id:"TIRE",es:"Llanta",en:"Tire",scope:"wheel",dual:true}]},
+ {id:"WheelEnd",es:"Maza / Wheel End",en:"Wheel End",comps:[
+   {id:"WE-BRG",es:"Balero de maza",en:"Wheel Bearing",scope:"wheel"},
+   {id:"SL-WE",es:"Retén de maza",en:"Wheel End Seal",scope:"wheel",variant:"freno"},
+   {id:"FL-HUBW",es:"Aceite de maza (hub)",en:"Hub Oil",scope:"wheel"}]},
+ {id:"AirBrakes",es:"Sistema de frenos de aire",en:"Air Brakes System",comps:[
+   {id:"ABSV",es:"Válvula ABS",en:"ABS Valve",scope:"wheel"},
+   {id:"ABS-REL",es:"Válvula de liberación (roja/amarilla)",en:"Release Valve (Red/Yellow)",scope:"single"},
+   {id:"ABS-FOOT",es:"Válvula de pedal",en:"Foot Pedal Valve",scope:"single"},
+   {id:"ABS-SRV",es:"Válvula de servicio",en:"Service Valve",scope:"single"},
+   {id:"ABS-PARK",es:"Válvula de estacionamiento",en:"Parking Brake Valve",scope:"single"},
+   {id:"ABS-TRL",es:"Válvula de protección de remolque",en:"Trailer Protection Valve",scope:"single"},
+   {id:"ABS-MAN",es:"Manifold",en:"Manifold",scope:"single"}]},
+ {id:"Steering",es:"Dirección",en:"Steering",comps:[
+   {id:"ST-DRAG",es:"Barra de dirección (drag link)",en:"Drag Links",scope:"single"},
+   {id:"ST-KING",es:"Pernos de dirección (king pins)",en:"King Pins",scope:"single",variant:"freno",zone:"freno:front"},
+   {id:"ST-COL",es:"Columna de dirección",en:"Steering Column",scope:"single",variant:"column"},
+   {id:"ST-TIE",es:"Terminales (tie rod end)",en:"Tie Rod End",scope:"single",variant:"tie"},
+   {id:"ST-GEAR",es:"Caja de dirección",en:"Gear Box",scope:"single",variant:"gearbox"}]},
+ {id:"Driveline",es:"Tren motriz (flechas)",en:"Driveline",comps:[
+   {id:"DL-CB",es:"Balero central",en:"Center Bearing",scope:"single",variant:"oldnew"},
+   {id:"DL-CBUJ",es:"Cruceta del balero central",en:"Center Bearing U-Joint",scope:"single",variant:"oldnew"},
+   {id:"DL-FSY",es:"Yugo deslizable delantero",en:"Front Slip Yoke",scope:"single",variant:"oldnew"},
+   {id:"DL-INUJ",es:"Cruceta de entrada",en:"Input U-Joint",scope:"single",variant:"oldnew"},
+   {id:"DL-OUTUJ",es:"Cruceta de salida",en:"Output U-Joint",scope:"single",variant:"oldnew"},
+   {id:"DL-PINUJ",es:"Cruceta de piñón",en:"Pinion U-Joint",scope:"single",variant:"oldnew"},
+   {id:"DL-RSY",es:"Yugo deslizable trasero",en:"Rear Slip Yoke",scope:"single",variant:"oldnew"},
+   {id:"DL-TRUJ",es:"Cruceta de transmisión",en:"Transmission U-Joint",scope:"single",variant:"oldnew"}]},
+ {id:"Suspension",es:"Suspensión",en:"Suspension",comps:[
+   {id:"SP-SHOCK",es:"Amortiguador",en:"Shock Absorber",scope:"wheel"},
+   {id:"SP-AB",es:"Bolsa de aire",en:"Air Bag",scope:"wheel"},
+   {id:"SP-TORQ",es:"Tensores superiores",en:"Upper Torque Arms",scope:"single",variant:"torque"},
+   {id:"SP-LTORQ",es:"Tensores inferiores",en:"Lower Torque Arms",scope:"single"},
+   {id:"SP-FRONT",es:"Suspensión delantera",en:"Front Suspension",scope:"single",variant:"frontsusp"},
+   {id:"SP-REAR",es:"Suspensión trasera",en:"Rear Suspension",scope:"single",variant:"rearsusp"},
+   {id:"SP-CABAB",es:"Bolsas de aire de cabina",en:"Cab/Sleeper Air Bags",scope:"multi",positions:CAB2},
+   {id:"SP-CABSH",es:"Amortiguadores de cabina",en:"Cab Shocks",scope:"multi",positions:CAB2}]},
+ {id:"Seals",es:"Retenes / Sellos",en:"Seals",comps:[
+   {id:"SL-FDIFF",es:"Junta diferencial delantero",en:"Front Diff Gasket",scope:"single"},
+   {id:"SL-IN",es:"Retén de entrada",en:"Input Seals",scope:"single"},
+   {id:"SL-OUT",es:"Retén de salida",en:"Out Seals",scope:"single"},
+   {id:"SL-PIN",es:"Retén de piñón",en:"Pinion Seals",scope:"single"},
+   {id:"SL-PDIV",es:"Junta del divisor de potencia",en:"Power Divider Gasket",scope:"single"},
+   {id:"SL-RDIFF",es:"Junta diferencial trasero",en:"Rear Diff Gasket",scope:"single"},
+   {id:"SL-TR",es:"Retenes de transmisión",en:"Transmission Seals",scope:"single"},
+   {id:"SL-PSB",es:"Retenes de caja de dirección",en:"Power Steering Box Seals",scope:"single"}]},
+ {id:"Fluids",es:"Fluidos",en:"Fluids",comps:[
+   {id:"FL-PS",es:"Líquido de dirección hidráulica",en:"Power Steering Fluid",scope:"single"},
+   {id:"FL-COOL",es:"Anticongelante",en:"Coolant",scope:"single"},
+   {id:"FL-TR",es:"Aceite de transmisión",en:"Transmission Fluid",scope:"single"},
+   {id:"FL-DF",es:"Aceite de diferencial",en:"Differential Fluid",scope:"single"}]},
+ {id:"Mounts",es:"Soportes",en:"Mounts",comps:[
+   {id:"MN-CAB",es:"Soporte de cabina",en:"Cab Mount",scope:"single"},
+   {id:"MN-FR",es:"Soporte delantero (motor)",en:"Front Mount",scope:"single"},
+   {id:"MN-RE",es:"Soporte trasero (motor)",en:"Rear Mount",scope:"single"},
+   {id:"MN-5W",es:"Buje de quinta rueda",en:"Fifth Wheel Bushing",scope:"single"}]},
+];
+const CAT_REMOLQUE=[
+ {id:"Brakes",es:"Frenos",en:"Brakes",comps:[
+   {id:"BRK-FR",es:"Zapatas / Balatas",en:"Shoes / Pads",scope:"wheel",variant:"freno"},
+   {id:"BRK-RD",es:"Tambor / Disco",en:"Drum / Disc",scope:"wheel",variant:"freno"},
+   {id:"BRK-CHAM",es:"Cámara de freno",en:"Brake Chamber",scope:"wheel",variant:"chamber"},
+   {id:"BRK-SLACK",es:"Ajustador slack",en:"Slack Adjuster",scope:"wheel"}]},
+ {id:"Tires",es:"Llantas",en:"Tires",comps:[{id:"TIRE",es:"Llanta",en:"Tire",scope:"wheel",dual:true}]},
+ {id:"WheelEnd",es:"Maza / Wheel End",en:"Wheel End",comps:[
+   {id:"WE-BRG",es:"Balero de maza",en:"Wheel Bearing",scope:"wheel"},
+   {id:"SL-WE",es:"Retén de maza",en:"Wheel End Seal",scope:"wheel",variant:"freno"},
+   {id:"FL-HUBW",es:"Aceite de maza (hub)",en:"Hub Oil",scope:"wheel"}]},
+ {id:"Suspension",es:"Suspensión",en:"Suspension",comps:[
+   {id:"SP-SHOCK",es:"Amortiguador",en:"Shock Absorber",scope:"wheel"},
+   {id:"SP-AB",es:"Bolsa de aire",en:"Air Bag",scope:"wheel"},
+   {id:"TR-SUSP",es:"Suspensión (estado)",en:"Suspension",scope:"single"},
+   {id:"TR-TORQ",es:"Tensores",en:"Torque Arms",scope:"single"}]},
+ {id:"AirBrakes",es:"Sistema de aire",en:"Air System",comps:[
+   {id:"ABSV",es:"Válvula ABS",en:"ABS Valve",scope:"wheel"},
+   {id:"TR-GLAD",es:"Glad hands / mangueras",en:"Glad Hands / Hoses",scope:"single"},
+   {id:"TR-RELAY",es:"Válvula relay",en:"Relay Valve",scope:"single"}]},
+ {id:"TrCoupler",es:"Acople / King pin",en:"Coupler / King Pin",comps:[
+   {id:"TR-KP",es:"King pin (perno rey)",en:"King Pin",scope:"single"},
+   {id:"TR-UC",es:"Plato superior (upper coupler)",en:"Upper Coupler",scope:"single"}]},
+ {id:"TrLanding",es:"Patas / Landing gear",en:"Landing Gear",comps:[{id:"TR-LG",es:"Landing gear",en:"Landing Gear",scope:"single"}]},
+ {id:"TrElec",es:"Eléctrico",en:"Electrical",comps:[{id:"TR-LITE",es:"Luces / arnés",en:"Lights / Harness",scope:"single"}]},
+ {id:"TrFrame",es:"Chasis",en:"Frame",comps:[{id:"TR-FRAME",es:"Largueros / travesaños",en:"Frame / Cross Members",scope:"single"}]},
+];
+function CAT(){return UNIT==='camion'?CAT_CAMION:CAT_REMOLQUE;}
+
+const CFG={
+ marca:[["","—"],"Freightliner","Kenworth","Peterbilt","Volvo","Mack","International","Otro"],
+ ejes:[["2",{es:"2 (4 ruedas tras.)",en:"2 (4 rear wheels)"}],["3",{es:"3 (6 ruedas tras.)",en:"3 (6 rear wheels)"}]],
+ motor:[["","—"],"ISX","M-11","N-14","Detroit","Mack","Mercedes Benz","Volvo","International","Caterpillar","Paccard","DD15","DD13","ProStar","NA"],
+ motivo:[["",{es:"— Seleccionar —",en:"— Select —"}],
+   ["vib_const",{es:"Vibración constante",en:"Constant vibration"}],["vib_60",{es:"Vibración arriba de 60 km/h",en:"Vibration above 60 km/h"}],
+   ["desg_del",{es:"Desgaste de llantas delanteras",en:"Front tire wear"}],["desg_tras",{es:"Desgaste de llantas traseras",en:"Rear tire wear"}],
+   ["jala_der",{es:"Se jala a la derecha",en:"Pulls to the right"}],["jala_izq",{es:"Se jala a la izquierda",en:"Pulls to the left"}],
+   ["vib_freno",{es:"Vibración al frenar",en:"Vibration when braking"}],["otro",{es:"Otro (especificar)",en:"Other (specify)"}]],
+};
+
+const state={}; const zone={}; let cur=null, draft=null;
+function key(cid,pid){return cid+"|"+pid;}
+// Propagación de variante: freno = por eje delantero(1-2) y trasero(3+); chamber = por eje individual
+function zoneKeyFor(comp,pid){
+  if(!comp||!comp.variant)return null;
+  if(comp.zone)return comp.zone;
+  const m=(pid&&pid.match)?pid.match(/^W(\d+)/):null;if(!m)return null;
+  const w=parseInt(m[1]);
+  if(comp.variant==='freno')return 'freno:'+(isFront(w)?'front':'rear');
+  if(comp.variant==='chamber')return 'chamber:axle'+Math.ceil(w/2);
+  return null;
+}
+function rearAxles(){return parseInt($('cf_ejes').value||"2");}
+function wheelCount(){return UNIT==='camion'?2+2*rearAxles():2*rearAxles();}
+function isFront(w){return UNIT==='camion'&&w<=2;}
+function wheelComps(){const out=[];CAT().forEach(s=>s.comps.forEach(c=>{if(c.scope==='wheel')out.push(c);}));return out;}
+
+function fillSelect(elid,list){const el=$(elid);if(!el)return;const prev=el.value;el.innerHTML='';
+  list.forEach(o=>{let val,lab;if(Array.isArray(o)){val=o[0];lab=(typeof o[1]==='object')?o[1][LANG]:o[1];}else{val=o;lab=o;}
+    const op=document.createElement('option');op.value=val;op.textContent=lab;el.appendChild(op);});if(prev)el.value=prev;}
+function buildConfig(){fillSelect('cf_marca',CFG.marca);fillSelect('cf_ejes',CFG.ejes);fillSelect('cf_motor',CFG.motor);fillSelect('f_mot_sel',CFG.motivo);}
+function motToggle(){$('f_mot').style.display=$('f_mot_sel').value==='otro'?'block':'none';}
+
+function setUnit(u){UNIT=u;$('ut-camion').classList.toggle('on',u==='camion');$('ut-remolque').classList.toggle('on',u==='remolque');render();}
+function setView(v){VIEW=v;$('vw-rueda').classList.toggle('on',v==='rueda');$('vw-sistema').classList.toggle('on',v==='sistema');render();}
+function setLang(l){LANG=l;$('lb-es').classList.toggle('on',l==='es');$('lb-en').classList.toggle('on',l==='en');
+  const t=T[l];$('ttl').textContent=t.ttl;$('pt-unidad').textContent=t.unidad;
+  const m={'x-cli':'cli','x-uni':'uni','x-placas':'placas','x-orden':'orden','x-vin':'vin','x-km':'km','x-mec':'mec','x-fec':'fec','x-marca':'marca','x-ejes':'ejes','x-motor':'motor','x-mot':'mot','l-cri':'cri','l-med':'med','l-lev':'lev','l-cau':'cau','l-seg':'seg'};
+  for(const k in m)$(k).textContent=t[m[k]];
+  $('sb-lev').textContent=t.leve;$('sb-med').textContent=t.medio;$('sb-cri').textContent=t.critico;
+  $('sb-rmv').textContent=t.quitar;$('sh-clab').textContent=t.clab;$('sh-glab').textContent=t.glab;
+  $('fab').textContent=t.fab;$('ut-camion').textContent=t.camion;$('ut-remolque').textContent=t.remolque;
+  $('vw-rueda').textContent=t.vrueda;$('vw-sistema').textContent=t.vsist;$('legend').innerHTML=t.legend;buildConfig();render();}
+
+function chipHtml(cid,pid,label){
+  const it=state[key(cid,pid)];let cls='chip',inner=label,fl='';
+  if(label===null){if(it){cls+=' '+it.lv;inner='✕';}else{cls+=' arrow';inner='→';}}else{if(it)cls+=' '+it.lv;}
+  if(it&&(it.cau||it.seg))fl='<span class="flags">'+(it.cau?'<span class="fl c">🎯</span>':'')+(it.seg?'<span class="fl s">⚠</span>':'')+'</span>';
+  return `<div class="${cls}" onclick="openSheet('${cid}','${pid}')">${inner}${fl}</div>`;
+}
+function card(id,title,body,wheelCls){const isOpen=true;
+  return `<div class="sys${wheelCls?' wheel':''}" id="${id}"><div class="sysh" onclick="document.getElementById('${id}').classList.toggle('open')">
+    <span class="nm">${title}</span><span class="badge" data-badge style="display:none"></span><span class="chev">›</span></div><div class="sysb">${body}</div></div>`;}
+
+// returns {body,bad}
+function wheelCompBody(comp,w){
+  if(comp.dual&&!isFront(w)){
+    let b=chipHtml(comp.id,'W'+w+'E','Ext')+chipHtml(comp.id,'W'+w+'I','Int');
+    let bad=(state[key(comp.id,'W'+w+'E')]?1:0)+(state[key(comp.id,'W'+w+'I')]?1:0);
+    return {html:`<div class="comp"><div class="cn block">${nm(comp)} <span style="color:#999;font-size:11px">${T[LANG].ext}/${T[LANG].int}</span></div><div class="chips">${b}</div></div>`,bad};
+  }
+  const pid='W'+w;return {html:`<div class="comp inline"><div class="cn">${nm(comp)}</div><div class="chips">${chipHtml(comp.id,pid,null)}</div></div>`,bad:state[key(comp.id,pid)]?1:0};
+}
+
+function render(){
+  const root=$('systems');const open=[...document.querySelectorAll('.sys.open')].map(s=>s.id);root.innerHTML='';
+  const t=T[LANG];const N=wheelCount();
+  if(VIEW==='rueda'){
+    const wc=wheelComps();
+    for(let w=1;w<=N;w++){
+      let bad=0,body='';wc.forEach(c=>{const r=wheelCompBody(c,w);bad+=r.bad;body+=r.html;});
+      const badge=bad?`<span class="badge">${bad}</span>`:'';
+      root.insertAdjacentHTML('beforeend',
+       `<div class="sys wheel" id="sys-W${w}"><div class="sysh" onclick="document.getElementById('sys-W${w}').classList.toggle('open')">
+          <span class="nm">${t.rueda} ${w}${isFront(w)?' · '+t.del2:''}</span>${badge}<span class="chev">›</span></div><div class="sysb">${body}</div></div>`);
+    }
+    // non-wheel comps by system
+    CAT().forEach(sys=>{
+      const comps=sys.comps.filter(c=>c.scope!=='wheel');if(!comps.length)return;
+      let bad=0,body='';comps.forEach(comp=>{const r=renderComp(comp,N);bad+=r.bad;body+=r.html;});
+      const badge=bad?`<span class="badge">${bad}</span>`:'';
+      root.insertAdjacentHTML('beforeend',sysCard(sys.id,nm(sys),body,badge,false));
+    });
+  } else { // por sistema
+    CAT().forEach(sys=>{
+      let bad=0,body='';sys.comps.forEach(comp=>{const r=renderComp(comp,N);bad+=r.bad;body+=r.html;});
+      const badge=bad?`<span class="badge">${bad}</span>`:'';
+      root.insertAdjacentHTML('beforeend',sysCard(sys.id,nm(sys),body,badge,false));
+    });
+  }
+  open.forEach(id=>{const e=$(id);if(e)e.classList.add('open');});
+  updateCounters();
+}
+function sysCard(id,title,body,badge,wheelCls){
+  return `<div class="sys${wheelCls?' wheel':''}" id="sys-${id}"><div class="sysh" onclick="document.getElementById('sys-${id}').classList.toggle('open')">
+    <span class="nm">${title}</span>${badge}<span class="chev">›</span></div><div class="sysb">${body}</div></div>`;
+}
+// render a component (single/multi/wheel) for the "por sistema" view (and non-wheel in rueda view)
+function renderComp(comp,N){
+  if(comp.scope==='single'){const bad=state[key(comp.id,'u')]?1:0;
+    return {html:`<div class="comp inline"><div class="cn">${nm(comp)}</div><div class="chips">${chipHtml(comp.id,'u',null)}</div></div>`,bad};}
+  if(comp.scope==='multi'){let bad=0,chips='';comp.positions.forEach(p=>{if(state[key(comp.id,p[0])])bad++;chips+=chipHtml(comp.id,p[0],p[1][LANG]);});
+    return {html:`<div class="comp"><div class="cn block">${nm(comp)}</div><div class="chips">${chips}</div></div>`,bad};}
+  // wheel scope in 'por sistema' view -> show wheel number chips
+  let bad=0,chips='';const t=T[LANG];
+  for(let w=1;w<=N;w++){
+    if(comp.dual&&!isFront(w)){chips+=chipHtml(comp.id,'W'+w+'E',w+' '+t.ext)+chipHtml(comp.id,'W'+w+'I',w+' '+t.int);
+      if(state[key(comp.id,'W'+w+'E')])bad++;if(state[key(comp.id,'W'+w+'I')])bad++;}
+    else{chips+=chipHtml(comp.id,'W'+w,String(w));if(state[key(comp.id,'W'+w)])bad++;}
+  }
+  return {html:`<div class="comp"><div class="cn block">${nm(comp)}</div><div class="chips">${chips}</div></div>`,bad};
+}
+function updateCounters(){let cri=0,med=0,lev=0,cau=0,seg=0;
+  Object.values(state).forEach(it=>{if(it.lv==='cri')cri++;else if(it.lv==='med')med++;else lev++;if(it.cau)cau++;if(it.seg)seg++;});
+  $('c-cri').textContent=cri;$('c-med').textContent=med;$('c-lev').textContent=lev;$('c-cau').textContent=cau;$('c-seg').textContent=seg;}
+
+function findComp(cid){for(const s of CAT())for(const c of s.comps)if(c.id===cid)return {comp:c,sys:s};return null;}
+function posLabel(cid,pid){const t=T[LANG];if(pid==='u')return '';const fc=findComp(cid);const comp=fc&&fc.comp;
+  if(comp&&comp.positions){const p=comp.positions.find(x=>x[0]===pid);if(p)return p[1][LANG];}
+  const m=pid.match(/^W(\d+)([EI])?$/);if(m){let s=t.rueda+' '+m[1];if(m[2])s+=' '+(m[2]==='E'?t.ext:t.int);return s;}return pid;}
+function variantOpts(comp){const v=V[comp.variant];if(!v)return [];const marca=$('cf_marca').value;
+  let opts=v.opts;if(opts.some(o=>o.length>2)){const f=opts.filter(o=>o.length<3||o[2]==='all'||o[2]===marca);opts=f.length?f:v.opts;}return {lab:v.lab,opts};}
+
+function openSheet(cid,pid){
+  cur={cid,pid};const fc=findComp(cid);const comp=fc.comp;const it=state[key(cid,pid)];
+  const zk=zoneKeyFor(comp,pid);cur.zk=zk;
+  let preVar=comp.variant?null:undefined;
+  if(zk&&zone[zk]!=null)preVar=zone[zk]; else if(it&&it.variant!=null)preVar=it.variant;
+  draft={lv:it?it.lv:null,cau:it?it.cau:false,seg:it?it.seg:false,variant:preVar};
+  $('sh-comp').textContent=nm(comp);$('sh-pos').textContent=posLabel(cid,pid);
+  const t=T[LANG];$('t-cau').innerHTML=t.causaT+'<small>'+t.causaS+'</small>';$('t-seg').innerHTML=t.segT+'<small>'+t.segS+'</small>';
+  const vb=$('sh-var');
+  if(comp.variant){const vo=variantOpts(comp);
+    const yaSet=(zk&&zone[zk]!=null);
+    $('sh-varlab').textContent=vo.lab[LANG]+(yaSet?(LANG==='es'?' · ya elegido para el eje':' · already set for axle'):'');
+    $('sh-vopts').innerHTML=vo.opts.map(o=>`<button data-v="${o[0]}" onclick="pickVar('${o[0]}')">${o[1][LANG]}</button>`).join('');vb.style.display='block';}
+  else vb.style.display='none';
+  $('sb-rmv').style.display=it?'block':'none';syncSheet();$('ov').classList.add('on');$('sheet').classList.add('on');
+}
+function syncSheet(){document.querySelectorAll('.seg button').forEach(b=>b.classList.remove('sel'));
+  if(draft.lv){const map={lev:'sb-lev',med:'sb-med',cri:'sb-cri'};$(map[draft.lv]).classList.add('sel');}
+  $('t-cau').classList.toggle('sel',draft.cau);$('t-seg').classList.toggle('sel',draft.seg);
+  document.querySelectorAll('#sh-vopts button').forEach(b=>b.classList.toggle('sel',b.dataset.v===draft.variant));}
+function pickVar(v){draft.variant=(draft.variant===v?null:v);
+  if(cur.zk){if(draft.variant==null)delete zone[cur.zk];else zone[cur.zk]=draft.variant;}
+  syncSheet();render();}
+function toggleFlag(f){if(f==='cau')draft.cau=!draft.cau;else draft.seg=!draft.seg;syncSheet();}
+function commit(lv){draft.lv=lv;state[key(cur.cid,cur.pid)]={lv:draft.lv,cau:draft.cau,seg:draft.seg,variant:draft.variant};
+  if(cur.zk&&draft.variant!=null)zone[cur.zk]=draft.variant;closeSheet();render();}
+function removeItem(){delete state[key(cur.cid,cur.pid)];closeSheet();render();}
+function closeSheet(){$('ov').classList.remove('on');$('sheet').classList.remove('on');}
+
+function motivoText(){const sel=$('f_mot_sel').value;if(sel==='otro')return $('f_mot').value||'Otro';const o=CFG.motivo.find(x=>x[0]===sel);return o&&o[0]?o[1][LANG]:'';}
+function gather(){const arr=[];
+  Object.keys(state).forEach(k=>{const [cid,pid]=k.split('|');const fc=findComp(cid);if(!fc)return;const comp=fc.comp;const it=state[k];
+    let vl=null;if(comp.variant){const zk=zoneKeyFor(comp,pid);const vv=(zk&&zone[zk]!=null)?zone[zk]:it.variant;
+      if(vv){const o=V[comp.variant].opts.find(x=>x[0]===vv);if(o)vl=o[1];}}
+    arr.push({check_id:comp.id+(pid!=='u'?('-'+pid):''),unidad_tipo:UNIT,componente:{en:comp.en,es:comp.es},
+      posicion:posLabel(cid,pid),gravedad:it.lv==='cri'?'critico':it.lv==='med'?'medio':'leve',variante:vl,es_causa:!!it.cau,es_seguridad:!!it.seg});});
+  const ord={critico:0,medio:1,leve:2};arr.sort((a,b)=>ord[a.gravedad]-ord[b.gravedad]);return arr;}
+function generar(){
+  const finds=gather();if(!finds.length){alert(LANG==='es'?'No hay hallazgos marcados.':'No findings.');return;}
+  const g=id=>$(id).value;
+  const unidad={tipo:UNIT,cliente:g('f_cli'),unidad:g('f_uni'),placas:g('f_placas'),orden_servicio:g('f_orden'),vin:g('f_vin'),millaje_km:g('f_km'),
+    fecha:g('f_fec'),mecanico:g('f_mec'),marca:g('cf_marca'),ejes_traseros:g('cf_ejes'),motor:g('cf_motor'),motivo:motivoText()};
+  const json={unidad,hallazgos:finds};const GV={critico:"CRÍTICO",medio:"MEDIO",leve:"LEVE"};
+  const o1=finds.filter(f=>f.es_causa),seg=finds.filter(f=>f.es_seguridad&&!f.es_causa),hall=finds.filter(f=>!f.es_causa&&!f.es_seguridad);
+  const line=f=>`  • ${f.componente.es}${f.posicion?' ['+f.posicion+']':''}${f.variante?' ('+f.variante.es+')':''} — ${GV[f.gravedad]}`+(f.es_causa?' 🎯':'')+(f.es_seguridad?' ⚠':'');
+  let txt=`COTIZACIÓN — DATOS DE LA BAILADA (${UNIT.toUpperCase()})\n`+
+    `Cliente: ${unidad.cliente||'—'} | Unidad: ${unidad.unidad||'—'} | Placas: ${unidad.placas||'—'} | Orden: ${unidad.orden_servicio||'—'}\n`+
+    `Millaje: ${unidad.millaje_km||'—'} km | Fecha: ${unidad.fecha||'—'} | Mecánico: ${unidad.mecanico||'—'}\n`+
+    `Marca: ${unidad.marca||'—'} | Motor: ${unidad.motor||'—'} | Ejes tras.: ${unidad.ejes_traseros}\n`+
+    `Motivo: ${unidad.motivo||'—'}\n\n`+
+    `>> OPCIÓN 1 — relacionado al motivo [${o1.length}]\n`+(o1.map(line).join('\n')||'  (ninguno)')+`\n\n`+
+    `>> SEGURIDAD — atender aparte [${seg.length}]\n`+(seg.map(line).join('\n')||'  (ninguno)')+`\n\n`+
+    `>> HALLAZGOS DE LA BAILADA — sin precio [${hall.length}]\n`+(hall.map(line).join('\n')||'  (ninguno)');
+  window._txt=txt;window._json=JSON.stringify(json,null,2);
+  window._subject=`Inspección La Bailada — ${unidad.placas||unidad.unidad||unidad.cliente||'unidad'} — ${unidad.fecha||''}`.trim();
+  document.body.innerHTML=`<div class="result"><h2>Resumen de inspección</h2>`+
+    `<div class="map"><b>Flujo:</b> 🎯 Causa → <b>Opción 1</b> · ⚠ Seguridad → alerta/crítico · resto → <b>Hallazgos</b> sin precio.</div>`+
+    `<div class="tabs"><button id="tab-txt" class="on" onclick="showTab('txt')">Resumen</button><button id="tab-json" onclick="showTab('json')">JSON (API)</button></div>`+
+    `<pre id="out">${txt.replace(/</g,'&lt;')}</pre>`+
+    `<button class="fab" style="position:static;width:100%;margin-top:10px" onclick="openSend()">${LANG==='es'?'Enviar':'Send'}</button>`+
+    `<div id="sendbox" style="display:none;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px">`+
+      `<div class="fld" style="margin-bottom:8px"><label>${LANG==='es'?'Correo destino (opcional)':'Destination email (optional)'}</label><input id="snd_mail" inputmode="email" oninput="updateSendLinks()" placeholder="oficina@thetrucksavers.com"></div>`+
+      `<div class="fld" style="margin-bottom:12px"><label>${LANG==='es'?'WhatsApp con lada (opcional)':'WhatsApp w/country code (optional)'}</label><input id="snd_phone" inputmode="tel" oninput="updateSendLinks()" placeholder="5218112345678"></div>`+
+      `<a id="snd_mail_a" class="fab" href="#" style="position:static;width:100%;background:#1565c0;color:#fff;text-decoration:none;display:flex;align-items:center;justify-content:center">📧 ${LANG==='es'?'Enviar por correo':'Send by email'}</a>`+
+      `<a id="snd_wa_a" class="fab" href="#" target="_blank" rel="noopener" style="position:static;width:100%;margin-top:8px;background:#25d366;color:#063;text-decoration:none;display:flex;align-items:center;justify-content:center">🟢 ${LANG==='es'?'Enviar por WhatsApp':'Send by WhatsApp'}</a>`+
+    `</div>`+
+    `<div style="display:flex;gap:8px;margin-top:10px">`+
+      `<button class="fab" style="position:static;flex:1;background:#eee;color:#444" onclick="copyOut()">${LANG==='es'?'Copiar':'Copy'}</button>`+
+      `<button class="fab" style="position:static;flex:1;background:#eee;color:#444" onclick="downloadJSON()">JSON ⤓</button></div>`+
+    `<button class="fab" style="position:static;width:100%;margin-top:10px;background:#ddd;color:#444" onclick="location.reload()">← ${LANG==='es'?'Volver a capturar':'Back to capture'}</button></div>`;
+  updateSendLinks();
+}
+function openSend(){const b=document.getElementById('sendbox');b.style.display=b.style.display==='none'?'block':'none';updateSendLinks();}
+function updateSendLinks(){
+  const mail=(document.getElementById('snd_mail')||{}).value||'';
+  const ph=((document.getElementById('snd_phone')||{}).value||'').replace(/\D/g,'');
+  const ma=document.getElementById('snd_mail_a'),wa=document.getElementById('snd_wa_a');
+  if(ma)ma.href='mailto:'+encodeURIComponent(mail)+'?subject='+encodeURIComponent(window._subject||'')+'&body='+encodeURIComponent(window._txt||'');
+  if(wa)wa.href='https://wa.me/'+ph+'?text='+encodeURIComponent((window._subject||'')+'\n\n'+(window._txt||''));
+}
+function downloadJSON(){try{const blob=new Blob([window._json],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=(window._subject||'inspeccion').replace(/[^a-z0-9]+/gi,'_')+'.json';
+  document.body.appendChild(a);a.click();a.remove();}catch(e){copyOut();}}
+function showTab(w){$('tab-txt').classList.toggle('on',w==='txt');$('tab-json').classList.toggle('on',w==='json');$('out').textContent=(w==='txt'?window._txt:window._json);}
+function copyOut(){navigator.clipboard&&navigator.clipboard.writeText($('out').innerText);alert(LANG==='es'?'Copiado.':'Copied.');}
+
+buildConfig();
+$('f_fec').value=new Date().toISOString().slice(0,10);
+setLang('es');
+</script>
